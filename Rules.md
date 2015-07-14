@@ -1,15 +1,3 @@
-# redBorder Complex Event Processor (CEP)
-As [Wikipedia](https://en.wikipedia.org/wiki/Complex_event_processing) states, Complex event processing, or CEP, is
-event processing that combines data from multiple sources to infer events or patterns that suggest more complicated
-circumstances.
-
-redBorder CEP executes a set of rules which receive messages from a list of kafka topics, extract some data from
-its messages and outputs the result on one or more kafka topics.
-
-The rules are exposed with a REST API, so you can add, remove or list rules on the fly.
-
-## Rules
-
 Rules are the unit of work on redBorder CEP.
 You can add, remove, list or synchornize rules using the REST API.
 
