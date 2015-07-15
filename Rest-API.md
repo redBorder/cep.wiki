@@ -25,6 +25,18 @@ To add a new rule, send a POST request to /v1/.
 On the body of the request you must specify a single rule as JSON object.
 You will receive back a 200 status code if the rule was added, or a 400 status code along with an error description if the rule specified was invalid.
 
+An example of a add request body would be:
+```json
+{
+  "id": "rule1",
+  "input": ["inputTopic"],
+  "output": { "outputStream": "outputTopic" },
+  "executionPlan": "from inputTopic select fieldA, fieldB insert into outputStream"
+}
+```
+
+That will return a 200 OK response if the rule "rule1" is not already present on the system.
+
 ## Delete
 
 | property | value |
