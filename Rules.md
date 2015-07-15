@@ -1,5 +1,5 @@
 Rules are the unit of work on redBorder CEP.
-You can add, remove, list or synchornize rules using the REST API.
+You can add, remove, list or synchronize rules using the REST API.
 
 ```json
 {
