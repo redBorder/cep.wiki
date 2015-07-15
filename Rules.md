@@ -15,10 +15,10 @@ Rules are compossed by the following fields:
 | name          | value  |
 |---------------|---------|
 | id            | string id of the rule, must be unique along all the rules |
-| version       | integer version of the rule |
+| version (optional) | integer version of the rule (default 0) |
 | input         | a json list of topics |
 | output        | a json hash of outputs |
-| filters       | a json hash of filters |
+| filters (optional) | a json hash of filters (default {}) |
 | executionPlan | a string in Siddhi Query language |
 
 ### ID
