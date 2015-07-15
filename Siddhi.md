@@ -14,7 +14,9 @@ The queries is the main thing that you will be writing. For more information abo
 
 An example of an execution plan specified on a redBorder CEP rule will be the following:
 ```
-from yourTopic#window.time(10 sec) select src, bytes insert into outputTopic
+from clicks#window.length(10) select avg(clicks) as avgClicks insert into clicksAverages
 ```
 
-**IMPORTANT NODE**: Each redBorder CEP rule has its independent execution plan. That means that execution plans from different rules can't interact between them, and that adding or removing rules does not affect the rest of rules already present on the system.
+A rule with this execution plan would insert for every "clicks" event a new event into the topic "clicksAverages" with the average of the click attribute from the last ten "clicks" events.
+
+**IMPORTANT NOTE**: Each redBorder CEP rule has its independent execution plan. That means that execution plans from different rules can't interact between them, and that adding or removing rules does not affect the rest of rules already present on the system.
