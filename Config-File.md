@@ -4,11 +4,13 @@ This file follows a YAML format. You can find more information about YAML on [it
 The following code is an example of a config file written in YAML.
 ```yaml
 rest_uri: http://127.0.0.1:8888
-zk_connect: zknode:2181
 kafka_brokers: kafkanode:9092
 state_file: /home/rbcep/state.json
 sources:
- kafka: net.redborder.cep.sources.kafka.KafkaSource
+   - name: kafka
+     class: net.redborder.cep.sources.kafka.KafkaSource
+     properties:
+       zk_connect: zknode:2181
 parsers:
  json: net.redborder.cep.sources.parsers.JsonParser
 streams:
@@ -26,7 +28,6 @@ The following properties are available:
 | Property name | value |
 |------|-------|
 | rest_uri | The URI from which the REST API will listen |
-| zk_connect | A comma-separated list of zookeeper hosts with their ports |
 | kafka_brokers | A comma-separated list of kafka brokers with their ports |
 | state_file | A file path that will be served as an state file (more about that below). |
 | streams | A hash with every stream that could be used as input and its attributes |
@@ -69,12 +70,19 @@ You can implement your own source if you wish. To do so, you only have to implem
    */
    public abstract void shutdown();
 ```
-You can find a implement of the Source class on this link: [KafkaSource](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/sources/kafka/KafkaSource.java). Also, you must define a K/V property on the parsers section on config file.
+You can find a implement of the Source class on this link: [KafkaSource](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/sources/kafka/KafkaSource.java). Also, you must define a K/V property on the parsers section on config file, like this:
 
 ```yaml
 sources:
-  kafka: net.redborder.cep.sources.kafka.KafkaSource
+   - name: kafka
+     class: net.redborder.cep.sources.kafka.KafkaSource
+     properties:
+       zk_connect: zknode:2181
 ```
+
+- **name** is the source name.
+- **class**  is the java class that is instance when you use this source.
+- **properties** is a hash that is passed on the source and it is used to configure the source. 
 
 ### Parser
 
@@ -115,8 +123,10 @@ As an example, if you want to add a kafka stream called "clicks" as an input and
 
 You will need to declare it in the config file as following:
 ```yaml
-sources:
- kafka: net.redborder.cep.sources.kafka.KafkaSource
+   - name: kafka
+     class: net.redborder.cep.sources.kafka.KafkaSource
+     properties:
+       zk_connect: zknode:2181
 parsers:
  json: net.redborder.cep.sources.parsers.JsonParser
 streams:
