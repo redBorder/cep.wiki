@@ -7,9 +7,14 @@ rest_uri: http://127.0.0.1:8888
 zk_connect: zknode:2181
 kafka_brokers: kafkanode:9092
 state_file: /home/rbcep/state.json
-topics:
- topicName:
-   parser: net.redborder.cep.kafka.parsers.JsonParser
+sources:
+ kafka: net.redborder.cep.sources.kafka.KafkaSource
+parsers:
+ json: net.redborder.cep.sources.parsers.JsonParser
+streams:
+ streamName:
+   source: kafka
+   parser: json
    attributes:
      attributeOne: string
      attributeTwo: string
@@ -24,15 +29,52 @@ The following properties are available:
 | zk_connect | A comma-separated list of zookeeper hosts with their ports |
 | kafka_brokers | A comma-separated list of kafka brokers with their ports |
 | state_file | A file path that will be served as an state file (more about that below). |
-| topics | A hash with every topic that could be used as input and its attributes |
+| streams | A hash with every stream that could be used as input and its attributes |
 
 ## State file
 
 The state file is an snapshot of the current list of rules that are active on the system. Every time you add or remove a rule, the state file is updated. When the system starts, the state file is read and the rules that are present on it are automatically loaded and started.
 
-## Topics
+## Streams
 
-If you want to use a topic from kafka as an input on your rules, first you have to declare it as a topic on the config file. You should specify two important properties: the parser and the attributes
+If you want to use a stream from source as an input on your rules, first you have to declare it as a stream on the config file. You should specify three important properties: the source, the parser and the attributes
+
+### Sources
+
+The source indicates from where the events are received, for example Kafka, HTTP or TCP connections. 
+
+Current sources:
+
+| parser | value |
+|--------|-------|
+| Kafka   | net.redborder.cep.sources.kafka.KafkaSource |
+
+You can implement your own source if you wish. To do so, you only have to implement [the Source Abstract Class](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/sources/Source.java). It has four methods:
+
+```java
+   /**
+     This method is called when the instance is builded. You can initialize variables or some instance that you need.
+   */
+   public abstract void prepare();
+   /**
+     This method configure all the stream, which are configure with this source.
+   */
+   public abstract void addStreams(String ... streamName);
+   /**
+    This method start all configured stream on this source. 
+   */
+   public abstract void start();
+   /** 
+    This method is called when the CEP is shutting down and close the source.
+   */
+   public abstract void shutdown();
+```
+You can find a implement of the Source class on this link: [KafkaSource](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/sources/kafka/KafkaSource.java). Also, you must define a K/V property on the parsers section on config file.
+
+```yaml
+sources:
+  kafka: net.redborder.cep.sources.kafka.KafkaSource
+```
 
 ### Parser
 
@@ -42,9 +84,14 @@ Current parsers:
 
 | parser | value |
 |--------|-------|
-| Json   | net.redborder.cep.kafka.parsers.JsonParser |
+| Json   | net.redborder.cep.sources.parsers.JsonParser |
 
-You can implement your own parser if you wish. To do so, you only have to implement [the Parser interface](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/kafka/parsers/Parser.java). It only has one method, which receives an string (which is the raw event from kafka) and returns a map, where the key are strings and the value are objects.
+You can implement your own parser if you wish. To do so, you only have to implement [the Parser interface](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/kafka/parsers/Parser.java). It only has one method, which receives an string (which is the raw event from kafka) and returns a map, where the key are strings and the value are objects. Also, you must define a K/V property on the parsers section on config file.
+
+```yaml
+parsers:
+ json: net.redborder.cep.sources.parsers.JsonParser
+```
 
 ### Attributes
 
@@ -61,16 +108,21 @@ The allowed attributes types are the following:
 - bool
 - object
 
-As an example, if you want to add a kafka topic called "clicks" as an input and this topic receive events like this one:
+As an example, if you want to add a kafka stream called "clicks" as an input and this topic receive events like this one:
 ```json
 { "clicks": 34, "from": "mywebsite.com" }
 ```
 
 You will need to declare it in the config file as following:
 ```yaml
-topics:
+sources:
+ kafka: net.redborder.cep.sources.kafka.KafkaSource
+parsers:
+ json: net.redborder.cep.sources.parsers.JsonParser
+streams:
   clicks:
-    parser: net.redborder.cep.kafka.parsers.JsonParser
+    source: kafka
+    parser: json
     attributes:
       clicks: integer
       from: string
