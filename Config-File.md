@@ -4,13 +4,19 @@ This file follows a YAML format. You can find more information about YAML on [it
 The following code is an example of a config file written in YAML.
 ```yaml
 rest_uri: http://127.0.0.1:8888
-kafka_brokers: kafkanode:9092
 state_file: /home/rbcep/state.json
 sources:
    - name: kafka
      class: net.redborder.cep.sources.kafka.KafkaSource
      properties:
        zk_connect: zknode:2181
+sinks:
+  - name: syslog
+    class: net.redborder.cep.sinks.syslog.SyslogSink
+  - name: kafka
+    class: net.redborder.cep.sinks.kafka.KafkaSink
+    properties:
+      kafka_brokers: rbfgawnoirli.redborder.cluster:9092
 parsers:
  json: net.redborder.cep.sources.parsers.JsonParser
 streams:
@@ -28,7 +34,6 @@ The following properties are available:
 | Property name | value |
 |------|-------|
 | rest_uri | The URI from which the REST API will listen |
-| kafka_brokers | A comma-separated list of kafka brokers with their ports |
 | state_file | A file path that will be served as an state file (more about that below). |
 | streams | A hash with every stream that could be used as input and its attributes |
 
@@ -83,6 +88,24 @@ sources:
 - **name** is the source name.
 - **class**  is the java class that is instance when you use this source.
 - **properties** is a hash that is passed on the source and it is used to configure the source. 
+
+### Sinks
+
+Sinks represent where the output goes to. So far available Sinks are Console, Kafka and Syslog. You can implement your own sink if you wish. To do so, you only have to extend [the Sink Abstract Class](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/sinks/Sink.java).
+
+Available sinks are:
+
+| Name | Class |
+|------|-------|
+| Console | net.redborder.cep.sinks.console.ConsoleSink |
+| Kafka | net.redborder.cep.sinks.kafka.KafkaSink |
+| Syslog | net.redborder.cep.sinks.syslog.SyslogSink |
+
+Sinks can have properties as well. So far the only sink that requires a property is the [KafkaSink](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/sinks/kafka/KafkaSink.java):
+
+| Property name | value |
+|------|-------|
+| kafka_brokers | Comma separated list of Kafka hosts' addresses. specified as <ip>:<port> |
 
 ### Parser
 
