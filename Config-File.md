@@ -105,7 +105,7 @@ Sinks can have properties as well. So far the only sink that requires a property
 
 | Property name | value |
 |------|-------|
-| kafka_brokers | Comma separated list of Kafka hosts' addresses. specified as <ip>:<port> |
+| kafka_brokers | Comma separated list of Kafka hosts' addresses, specified as <ip>:<port> |
 
 ### Parser
 
