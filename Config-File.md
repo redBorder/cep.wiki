@@ -1,7 +1,7 @@
-Currently, you will need a file called "config.yml" from which the config properties will be read.
+Currently, you will need a file called _config.yml_ from which the config properties will be read.
 This file follows a YAML format. You can find more information about YAML on [its official specification](http://www.yaml.org/spec/1.2/spec.html).
 
-The following code is an example of a config file written in YAML.
+The following code is an example of a config file written in YAML:
 ```yaml
 rest_uri: http://127.0.0.1:8888
 state_file: /home/rbcep/state.json
@@ -24,9 +24,16 @@ streams:
    source: kafka
    parser: json
    attributes:
-     attributeOne: string
+     attributeOne: long
      attributeTwo: string
      attributeThree: int
+ streamName2:
+  source: kafka
+  parser: json
+  attributes:
+     attributeOne: float
+     attributeTwo: double
+     attributeThree: bool
 ```
 
 The following properties are available:
@@ -39,15 +46,15 @@ The following properties are available:
 
 ## State file
 
-The state file is an snapshot of the current list of rules that are active on the system. Every time you add or remove a rule, the state file is updated. When the system starts, the state file is read and the rules that are present on it are automatically loaded and started.
+The **state file** is an snapshot of the current list of rules that are active on the system. Every time you add or remove a rule, the state file is updated. When the system starts, the state file is read and the rules that are present on it are automatically loaded and started.
 
 ## Streams
 
-If you want to use a stream from source as an input on your rules, first you have to declare it as a stream on the config file. You should specify three important properties: the source, the parser and the attributes
+If you want to use a **stream** from source as an input on your rules, first you have to declare it as a stream on the config file. You should specify three important properties: the source, the parser and the attributes
 
 ### Sources
 
-The source indicates from where the events are received, for example Kafka, HTTP or TCP connections. 
+The **source** indicates from where the events are received, for example Kafka, HTTP or TCP connections.
 
 Current sources:
 
@@ -67,10 +74,10 @@ You can implement your own source if you wish. To do so, you only have to implem
    */
    public abstract void addStreams(String ... streamName);
    /**
-    This method start all configured stream on this source. 
+    This method start all configured stream on this source.
    */
    public abstract void start();
-   /** 
+   /**
     This method is called when the CEP is shutting down and close the source.
    */
    public abstract void shutdown();
@@ -87,11 +94,11 @@ sources:
 
 - **name** is the source name.
 - **class**  is the java class that is instance when you use this source.
-- **properties** is a hash that is passed on the source and it is used to configure the source. 
+- **properties** is a hash that is passed on the source and it is used to configure the source.
 
 ### Sinks
 
-Sinks represent where the output goes to. So far available Sinks are Console, Kafka and Syslog. You can implement your own sink if you wish. To do so, you only have to extend [the Sink Abstract Class](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/sinks/Sink.java).
+**Sinks** represent where the output goes to. So far available Sinks are: Console, Kafka and Syslog. You can implement your own sink if you wish. To do so, you only have to extend [the Sink Abstract Class](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/sinks/Sink.java).
 
 Available sinks are:
 
@@ -109,7 +116,7 @@ Sinks can have properties as well. So far the only sink that requires a property
 
 ### Parser
 
-The parser tells the system the kind of events that are going to arrive from that topic. Currently the only parser implemented is the Json parser, but more parser will be implemented in the future, like a XML parser or a binary parser.
+The **parser** tells the system the kind of events that are going to arrive from that topic. Currently the only parser implemented is the Json parser, but more parser will be implemented in the future, like a XML parser or a binary parser.
 
 Current parsers:
 
@@ -117,7 +124,7 @@ Current parsers:
 |--------|-------|
 | Json   | net.redborder.cep.sources.parsers.JsonParser |
 
-You can implement your own parser if you wish. To do so, you only have to implement [the Parser interface](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/kafka/parsers/Parser.java). It only has one method, which receives an string (which is the raw event from kafka) and returns a map, where the key are strings and the value are objects. Also, you must define a K/V property on the parsers section on config file.
+You can implement your own parser if you wish. To do so, you only have to implement [the Parser interface](https://github.com/redBorder/cep/blob/master/src/main/java/net/redborder/cep/sources/parsers/Parser.java). It only has one method, which receives an string (which is the raw event from kafka) and returns a map, where the key are strings and the value are objects. Also, you must define a K/V property on the parsers section on config file.
 
 ```yaml
 parsers:
@@ -126,7 +133,7 @@ parsers:
 
 ### Attributes
 
-Siddhi needs to know which attributes are present on each one of your streams to execute your execution plans. The attributes property lets you specify just that: the attributes (or fields) on your events and its types.
+Siddhi needs to know which **attributes** are present on each one of your streams to execute your execution plans. The attributes property lets you specify just that: the attributes (or fields) on your events and its types.
 
 The allowed attributes types are the following:
 - string
