@@ -1,7 +1,7 @@
 Currently, you will need a file called _config.yml_ from which the config properties will be read.
 This file follows a YAML format. You can find more information about YAML on [its official specification](http://www.yaml.org/spec/1.2/spec.html).
 
-The following code is an example of a config file written in YAML:
+The following code is an example of a basic config file written in YAML:
 ```yaml
 rest_uri: http://127.0.0.1:8888
 state_file: /home/rbcep/state.json
